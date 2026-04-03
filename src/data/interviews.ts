@@ -174,6 +174,37 @@ export const responses: Response[] = [
   { intervieweeId: "p7", themeId: "future", tags: ["bifurcation", "inequality"], text: "I see a split coming. Some gig workers will figure out how to make it work—multi-app strategies, niche skills, personal brands. They'll do okay. But the majority will be stuck in an increasingly automated, lower-paying race to the bottom. The gig economy is going to amplify inequality, not reduce it." },
 ];
 
+export interface Wave {
+  id: string;
+  label: string;
+  period: string;
+  themeIds: string[];
+}
+
+export const waves: Wave[] = [
+  { id: "wave1", label: "Wave 1", period: "Fall 2024", themeIds: ["entry", "autonomy", "income", "algorithms"] },
+  { id: "wave2", label: "Wave 2", period: "Spring 2025", themeIds: ["benefits", "regulation", "classification"] },
+  { id: "wave3", label: "Wave 3", period: "Winter 2026", themeIds: ["organizing", "platforms", "future"] },
+];
+
+export function getWaveForTheme(themeId: string): Wave | undefined {
+  return waves.find((w) => w.themeIds.includes(themeId));
+}
+
+export function getResponsesForWave(
+  waveId: string,
+  intervieweeId: string
+): (Response & { theme: Theme })[] {
+  const wave = waves.find((w) => w.id === waveId);
+  if (!wave) return [];
+  return responses
+    .filter((r) => r.intervieweeId === intervieweeId && wave.themeIds.includes(r.themeId))
+    .map((r) => ({
+      ...r,
+      theme: themes.find((t) => t.id === r.themeId)!,
+    }));
+}
+
 export function getResponsesForTheme(themeId: string): (Response & { interviewee: Interviewee })[] {
   return responses
     .filter((r) => r.themeId === themeId)
